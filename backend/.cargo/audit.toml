@@ -13,4 +13,6 @@ ignore = [
     # The fix is rkyv >=0.8.17, a breaking semver bump; rust_decimal 1.x pins rkyv 0.7.
     # Track rust_decimal / sea-orm upgrade to resolve.
     "RUSTSEC-2026-0235",
+    # RUSTSEC-2026-0594: actix-web 4.20.0 pins cookie 0.16.2; no compatible upstream fix yet
+    "RUSTSEC-2026-0594",
 ]

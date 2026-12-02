@@ -12,6 +12,7 @@ yanked = "warn"
 ignore = [
     { id = "RUSTSEC-2026-0258", reason = "h2 0.3.x is pulled in by actix-http 3.x; no compatible patched release is currently available. Reassess when the upstream dependency is updated." },
     { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained; required by cron 0.17 and wasmer-config (saffron); no chrono-free cron yet" },
+    { id = "RUSTSEC-2026-0594", reason = "RUSTSEC-2026-0594: actix-web 4.20.0 pins cookie 0.16.2; no compatible upstream fix yet" },
 ]
 
 [licenses]

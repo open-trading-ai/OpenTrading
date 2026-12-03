@@ -2,9 +2,16 @@
 <!-- SPDX-License-Identifier: BUSL-1.1 -->
 
 <div align="center">
-  <img src="../frontend/apps/www/src/assets/logo.png" alt="OpenTrading logo" width="160">
+  <img src="../frontend/apps/www/src/assets/svg/app-icon-ot.svg" alt="OpenTrading" width="96" height="96">
   <h1>OpenTrading</h1>
-  <p>A trading workstation for charting, technical analysis and AI-assisted workflows.</p>
+  <p>Trading workstation for multi-exchange charting, technical analysis, and AI-assisted workflows — desktop or self-hosted.</p>
+  <p>
+    <a href="https://open-trading.ai">Website</a> ·
+    <a href="https://demo.open-trading.ai">Live demo</a> ·
+    <a href="https://open-trading.dev">Developers</a> ·
+    <a href="https://docs.open-trading.dev">Docs</a> ·
+    <a href="https://forum.open-trading.ai">Forum</a>
+  </p>
   <p>
     <a href="#get-started">Get started</a> ·
     <a href="DEVELOPMENT.md">Develop</a> ·
@@ -16,10 +23,14 @@
 > **Trading involves risk.** Outputs are not financial advice. Read the
 > [risk disclaimer](../legal/RISK_DISCLAIMER.md) before using the software.
 
+The repository root [README](../README.md) is the public landing page. This
+folder holds the in-repo guides below.
+
 ## Choose how to run it
 
-| I want to... | Start here |
+| I want to… | Start here |
 | --- | --- |
+| Try without installing | [Hosted demo](https://demo.open-trading.ai) |
 | Run the self-hosted application | [Docker quick start](#get-started) |
 | Install a desktop application | [Electron](../desktop/electron/README.md) or [Tauri](../desktop/tauri/README.md); see [release platforms](RELEASING.md) |
 | Work on the web application or APIs | [Local development](DEVELOPMENT.md) and [frontend guide](../frontend/README.md) |
@@ -59,6 +70,7 @@ exchange and AI features require external services or credentials.
 
 | Guide | What it covers |
 | --- | --- |
+| [Public docs site](https://docs.open-trading.dev) | Curated reference for get started, develop, MCP, security, releasing |
 | [Local development](DEVELOPMENT.md) | Configuration, running services and troubleshooting |
 | [Make command guide](MAKE.md) | Common commands, side effects and cleanup |
 | [Database](DATABASE.md) | Fresh schema, persistent data and reset safety |
@@ -75,4 +87,3 @@ exchange and AI features require external services or credentials.
 OpenTrading is **source-available**, not OSI open source. See the
 [Business Source License 1.1](../LICENSE), including its Additional Use Grant
 and change date. Third-party components retain their own licenses.
-Development is supported by [Interchouette-ITC](https://github.com/Interchouette-ITC).

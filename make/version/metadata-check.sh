@@ -87,6 +87,18 @@ done < <(jq -r '.keywords[]' "${META_JSON}")
 check_contains "frontend/package.json homepage" \
   "${REPO_ROOT}/frontend/package.json" "${HOMEPAGE}"
 
+REPOSITORY="$(jq -r '.repository' "${META_JSON}")"
+check_contains "frontend/package.json repository" \
+  "${REPO_ROOT}/frontend/package.json" "${REPOSITORY}.git"
+check_contains "desktop/electron/package.json homepage" \
+  "${REPO_ROOT}/desktop/electron/package.json" "${HOMEPAGE}"
+check_contains "desktop/electron/package.json repository" \
+  "${REPO_ROOT}/desktop/electron/package.json" "${REPOSITORY}.git"
+check_contains "backend/Cargo.toml homepage" \
+  "${REPO_ROOT}/backend/Cargo.toml" "${HOMEPAGE}"
+check_contains "backend/Cargo.toml repository" \
+  "${REPO_ROOT}/backend/Cargo.toml" "${REPOSITORY}"
+
 check_contains "desktop/electron/package.json description" \
   "${REPO_ROOT}/desktop/electron/package.json" "${DESCRIPTION}"
 

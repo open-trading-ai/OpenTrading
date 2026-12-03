@@ -13,18 +13,23 @@ and [MCP smoke tests](../make/mcp/).
 
 ## Running and building
 
-| Command | Effect |
-| --- | --- |
-| `make docker-run-dev` | Build and run the complete container stack in the foreground |
-| `make docker-run-dev-detached` | Build and run the same stack in the background |
-| `make docker-stop-dev` | Stop and remove app containers, preserving the data volume |
-| `make docker-run` / `make docker-stop` | Recreate / stop PostgreSQL and PostgREST; see the anonymous-volume warning below |
-| `make docker-build` | Build the application image; `REGISTRY` and `TAG` select its name |
-| `make docker-push` | Push that image; requires registry authentication |
-| `make run` | Build MCP and run the Rust API; requires configured PostgreSQL |
-| `make desktop-dev` / `make tauri-dev` | Build assets and start a desktop shell; start data services first |
-| `make desktop-electron` / `make desktop-tauri` | Package the corresponding desktop application for the host |
-| `make pack` | Rebuild `wasm/pkg/`; requires `wasm-pack` and the WASM target |
+| Command                                                           | Effect                                                                           |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `make docker-run-dev`                                             | Build and run the complete container stack in the foreground                     |
+| `make docker-run-dev-detached`                                    | Build and run the same stack in the background                                   |
+| `make docker-stop-dev`                                            | Stop and remove app containers, preserving the data volume                       |
+| `make docker-run` / `make docker-stop`                            | Recreate / stop PostgreSQL and PostgREST; see the anonymous-volume warning below |
+| `make docker-build`                                               | Build the application image; `REGISTRY` and `TAG` select its name                |
+| `make docker-push`                                                | Push that image; requires registry authentication                                |
+| `make docker-help`                                                | List tip-image targets (`:pre-release`)                                          |
+| `make docker-build-dev`                                           | Build tip image and tag Hub + GHCR namespaces                                    |
+| `make docker-push-dev-ghcr-ot`                                    | Push tip to `ghcr.io/open-trading-ai/open-trading` (hosted demo)                 |
+| `make docker-push-dev-hub`                                        | Push tip to Docker Hub (needs Hub login)                                         |
+| `make docker-push-dev-ghcr-personal` / `docker-push-dev-ghcr-itc` | Push tip to mirror GHCR namespaces                                               |
+| `make run`                                                        | Build MCP and run the Rust API; requires configured PostgreSQL                   |
+| `make desktop-dev` / `make tauri-dev`                             | Build assets and start a desktop shell; start data services first                |
+| `make desktop-electron` / `make desktop-tauri`                    | Package the corresponding desktop application for the host                       |
+| `make pack`                                                       | Rebuild `wasm/pkg/`; requires `wasm-pack` and the WASM target                    |
 
 See [local development](DEVELOPMENT.md), [Electron](../desktop/electron/README.md),
 and [Tauri](../desktop/tauri/README.md) for prerequisites.

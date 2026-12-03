@@ -28,6 +28,8 @@ help:
 	  'Packaging and releases' \
 	  '  desktop-electron / desktop-tauri  Build installers for this host' \
 	  '  docker-build / docker-push        Build / push the configured image' \
+	  '  docker-build-dev                  Build tip image (:pre-release)' \
+	  '  docker-push-dev-ghcr-ot / -hub    Push tip to org GHCR / Docker Hub' \
 	  '  version-show / version-set VERSION=x.y.z' \
 	  '' \
 	  'Guides: docs/README.md, docs/DEVELOPMENT.md, docs/MAKE.md, docs/DATABASE.md'

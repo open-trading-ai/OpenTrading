@@ -39,6 +39,7 @@ clean:
 	desktop-dev desktop-build-frontend desktop-download-postgrest desktop-download-postgres \
 	desktop-build-postgres-template desktop-stage-binaries desktop-clean docker-wait-sql docker-run-postgres \
 	llm-dump-models check-license-headers apply-license-headers metadata-check test-frontend ci-backend \
-	docker-build docker-push docker-run-dev docker-run-dev-detached docker-stop-dev docker-clean-dev docker-run-prod docker-stop-prod \
+	docker-build docker-build-dev docker-push docker-push-dev-ghcr-ot docker-push-dev-hub \
+	docker-run-dev docker-run-dev-detached docker-stop-dev docker-clean-dev docker-run-prod docker-stop-prod \
 	tauri-build-frontend tauri-spike tauri-dev \
 	desktop-electron desktop-tauri desktop-stage-node

@@ -54,6 +54,19 @@ docker-stop:
 docker-build:
 	docker build --network=host --build-arg APP_VERSION=$(APP_VERSION) -t $(APP_IMAGE):$(TAG) -f ./docker/Dockerfile .
 
+# Tip image for hosted demo / day-to-day pulls (tag pre-release).
+docker-build-dev:
+	docker build --network=host --build-arg APP_VERSION=$(APP_VERSION) \
+		-t $(GHCR_OT_IMAGE):$(TIP_TAG) -f ./docker/Dockerfile .
+	docker tag $(GHCR_OT_IMAGE):$(TIP_TAG) $(HUB_OT_IMAGE):$(TIP_TAG)
+	docker tag $(GHCR_OT_IMAGE):$(TIP_TAG) $(APP_IMAGE):$(TIP_TAG)
+
+docker-push-dev-ghcr-ot:
+	docker push $(GHCR_OT_IMAGE):$(TIP_TAG)
+
+docker-push-dev-hub:
+	docker push $(HUB_OT_IMAGE):$(TIP_TAG)
+
 docker-check-image:
 	docker run --rm --network none --read-only --entrypoint sh $(APP_IMAGE):$(TAG) -c \
 		'test -x /usr/local/bin/open-trading-api && test -x /usr/local/bin/open-trading-mcp && test -x /usr/local/bin/postgrest && test -f /app/nest/main.js && test -f /usr/share/nginx/html/index.html'
@@ -61,7 +74,7 @@ docker-check-image:
 docker-smoke-image:
 	bash make/docker/smoke-container.sh $(APP_IMAGE):$(TAG)
 
-.PHONY: docker-check-image docker-smoke-image
+.PHONY: docker-check-image docker-smoke-image docker-build-dev docker-push-dev-ghcr-ot docker-push-dev-hub
 
 docker-push:
 	docker push $(APP_IMAGE):$(TAG)

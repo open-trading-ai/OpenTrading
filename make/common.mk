@@ -13,6 +13,10 @@ SQL_NAME=open-trading-sql
 REGISTRY ?= gregoshop
 TAG ?= latest
 APP_IMAGE = $(REGISTRY)/open-trading
+# Rolling tip (hosted demo). Stable SemVer / :latest come from the Release workflow.
+TIP_TAG ?= pre-release
+GHCR_OT_IMAGE ?= ghcr.io/open-trading-ai/open-trading
+HUB_OT_IMAGE ?= $(REGISTRY)/open-trading
 APP_VERSION = $(shell awk '/^\[workspace\.package\]/{found=1; next} found && /^version = /{gsub(/version = "/, ""); gsub(/"/, ""); print; exit}' backend/Cargo.toml)
 POSTGRES_PASSWORD ?= open_trading
 POSTGRES_PASSWORD_API ?= dev-secret-rust-api

@@ -15,6 +15,7 @@ const DIRECT_SUPPORT_LABELS: Record<SupportDirectSupportOption['id'], string> =
   {
     buyMeACoffee: 'Buy Me a Coffee',
     paypal: 'PayPal',
+    revolut: 'Revolut',
     kucoinPay: 'KuCoin Pay',
   };
 

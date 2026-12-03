@@ -20,6 +20,7 @@ export interface SupportLinksPartners {
 export interface SupportLinksDirectSupport {
   buyMeACoffee: string;
   paypal: string;
+  revolut: string;
   kucoinPay: string;
 }
 
@@ -42,7 +43,7 @@ export interface SupportLinksConfig {
 }
 
 export interface SupportDirectSupportOption {
-  id: 'buyMeACoffee' | 'paypal' | 'kucoinPay';
+  id: 'buyMeACoffee' | 'paypal' | 'revolut' | 'kucoinPay';
   label: string;
   url: string;
 }

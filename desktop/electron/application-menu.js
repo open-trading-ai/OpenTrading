@@ -54,7 +54,8 @@ function buildApplicationMenu(deps) {
   const sendLegal = () => sendMenuAction(resolveMenuTargetWindow(), "legal");
   const sendFeedback = () =>
     sendMenuAction(resolveMenuTargetWindow(), "feedback");
-  // Support Development: restore Help submenu entry when inApp.menuVisible is true in support-links.json.
+  const sendSupportDevelopment = () =>
+    sendMenuAction(resolveMenuTargetWindow(), "supportDevelopment");
 
   /** @returns {'main' | 'aiChat'} */
   const getMenuContext = () => {
@@ -130,6 +131,10 @@ function buildApplicationMenu(deps) {
       {
         label: "Send Feedback",
         click: () => sendFeedback(),
+      },
+      {
+        label: "Support Development",
+        click: () => sendSupportDevelopment(),
       },
       {
         label: "Check for Updates",

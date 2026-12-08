@@ -5,4 +5,4 @@ Requires `frontend/node_modules` (from `cd frontend && npm ci`).
 Open `docs/api-nest/index.html`.
 
 Hosted reference: <https://open-trading-ai.github.io/OpenTrading/api-nest/>.
-CI publishes generated docs to the `gh-pages` branch on pushes to `dev`.
+CI publishes this tree to the `gh-pages` branch on pushes to `dev`.

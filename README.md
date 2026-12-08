@@ -1,8 +1,11 @@
 # OpenTrading API documentation
 
-- [Rust API](api-rust/) (backend rustdoc)
-- [NestJS API](api-nest/) (TypeDoc)
-- [WASM TypeScript API](api-wasm/) (TypeDoc)
+Hosted reference: <https://open-trading-ai.github.io/OpenTrading/>.
+
+- [Rust API](api-rust/) — <https://open-trading-ai.github.io/OpenTrading/api-rust/>
+- [NestJS API](api-nest/) — <https://open-trading-ai.github.io/OpenTrading/api-nest/>
+- [WASM TypeScript API](api-wasm/) — <https://open-trading-ai.github.io/OpenTrading/api-wasm/>
 
 Curated guides: <https://docs.open-trading.dev>.
-Build locally: `make doc` / `make doc-pages`.
+From the repository root, run `make doc` to build locally.
+CI publishes this tree to the `gh-pages` branch on pushes to `dev`.

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_OHLC_INTERVAL","DEFAULT_OHLC_LIMIT","MIN_SEARCH_QUERY_LEN","OHLC_1D_LIMIT_FOR_PERFORMANCE"],"mod":["asset_names","exchange","instrument","ohlc","orderbook","popular","search","ticker","trades"]};

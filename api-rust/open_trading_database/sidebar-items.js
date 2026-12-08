@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_HOST","DEFAULT_NAME","DEFAULT_PORT","DEFAULT_SSLMODE"],"fn":["database_url"]};

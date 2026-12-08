@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["asset_display_names","asset_image_url"]};

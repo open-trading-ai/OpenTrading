@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["PRECOMPUTE_ORDERBOOK_DEPTH"],"fn":["exchange_supports_order_book","market_orderbook_live_response","market_orderbook_response","orderbook_to_json","precompute_orderbook_json"],"struct":["MarketOrderbookParams"]};

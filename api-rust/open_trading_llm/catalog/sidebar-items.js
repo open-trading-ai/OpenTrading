@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_OLLAMA_BASE_URL","PROVIDER_CATALOG"],"enum":["ProviderKind"],"fn":["get_provider_spec","is_known_provider_id","normalize_provider_id"],"struct":["ProviderCapabilities","ProviderModes","ProviderSpec"]};

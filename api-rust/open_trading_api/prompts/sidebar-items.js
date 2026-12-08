@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["chat_system_prompt","finance_engine_system_prompt","finance_pattern_reco_user_suffix","pattern_illustration_prompt","pattern_recognition_vision_prompt","vision_summary_system_prompt"]};

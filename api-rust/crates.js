@@ -1,0 +1,2 @@
+window.ALL_CRATES = [{"c":"open_trading_api"},{"c":"open_trading_database"},{"c":"open_trading_exchange"},{"c":"open_trading_indicators"},{"c":"open_trading_llm"},{"c":"open_trading_mcp"},{"c":"shared"}];
+//{"start":21,"fragment_lengths":[24,30,30,32,25,25,15]}

@@ -1,0 +1,9 @@
+(function() {
+    const implementors = Object.fromEntries([["open_trading_exchange",[["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/hash/trait.Hash.html\" title=\"trait core::hash::Hash\">Hash</a> for <a class=\"struct\" href=\"open_trading_exchange/struct.Instrument.html\" title=\"struct open_trading_exchange::Instrument\">Instrument</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/hash/trait.Hash.html\" title=\"trait core::hash::Hash\">Hash</a> for <a class=\"struct\" href=\"open_trading_exchange/struct.InstrumentKey.html\" title=\"struct open_trading_exchange::InstrumentKey\">InstrumentKey</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/hash/trait.Hash.html\" title=\"trait core::hash::Hash\">Hash</a> for <a class=\"enum\" href=\"open_trading_exchange/enum.MarketType.html\" title=\"enum open_trading_exchange::MarketType\">MarketType</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/hash/trait.Hash.html\" title=\"trait core::hash::Hash\">Hash</a> for <a class=\"enum\" href=\"open_trading_exchange/enum.QuoteCurrency.html\" title=\"enum open_trading_exchange::QuoteCurrency\">QuoteCurrency</a>",0]]],["open_trading_llm",[["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/hash/trait.Hash.html\" title=\"trait core::hash::Hash\">Hash</a> for <a class=\"enum\" href=\"open_trading_llm/enum.LlmModelRole.html\" title=\"enum open_trading_llm::LlmModelRole\">LlmModelRole</a>",0]]]]);
+    if (window.register_implementors) {
+        window.register_implementors(implementors);
+    } else {
+        window.pending_implementors = implementors;
+    }
+})()
+//{"start":59,"fragment_lengths":[1173,298]}

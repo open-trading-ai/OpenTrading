@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_SEARCH_LIMIT","MAX_SEARCH_LIMIT"],"fn":["enrich_market_hit_icons","market_browse_response","market_hit_from_symbol","market_search_response","market_search_with_params","search_symbols"],"struct":["MarketBrowseParams","MarketSearchHit","MarketSearchParams"]};

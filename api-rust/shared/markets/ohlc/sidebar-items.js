@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ALL_OHLC_INTERVALS"],"enum":["MarketError"],"fn":["aggregate_ohlc","candles_to_json_array","get_ohlc","market_ohlc_json","market_ohlc_response","supported_ohlc_intervals"]};

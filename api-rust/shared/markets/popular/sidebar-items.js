@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_POPULAR_LIMIT","MAX_POPULAR_LIMIT"],"fn":["market_popular_response","warm_popular_markets_cache"],"struct":["MarketPopularParams"]};

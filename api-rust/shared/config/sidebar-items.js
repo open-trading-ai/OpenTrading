@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_ADDR","DEFAULT_MCP_ADDR","DEFAULT_MCP_PORT","DEFAULT_PORT"],"fn":["backend_base_url","mcp_http_base_url"],"struct":["Config"]};

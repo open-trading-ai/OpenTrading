@@ -19,13 +19,6 @@ WORK_DIR="$(mktemp -d)"
 PGDATA="${WORK_DIR}/pgdata"
 LOG_FILE="${WORK_DIR}/postgres-build.log"
 
-cleanup() {
-  if [[ -n "${WORK_DIR:-}" && -d "${WORK_DIR}" ]]; then
-    rm -rf "${WORK_DIR}"
-  fi
-}
-trap cleanup EXIT
-
 bin_name() {
   if [[ "$(uname -s)" == MINGW* || "$(uname -s)" == MSYS* || "$(uname -s)" == CYGWIN* ]]; then
     echo "$1.exe"
@@ -33,6 +26,19 @@ bin_name() {
     echo "$1"
   fi
 }
+
+cleanup() {
+  # Stop the temp server before deleting PGDATA (Windows: Device or resource busy).
+  if [[ -n "${PGDATA:-}" && -d "${PGDATA}" && -x "${PG_BIN_DIR}/bin/$(bin_name pg_ctl)" ]]; then
+    setup_env
+    "$(pg_bin pg_ctl)" -D "${PGDATA}" -m immediate stop >/dev/null 2>&1 || true
+    sleep 1
+  fi
+  if [[ -n "${WORK_DIR:-}" && -d "${WORK_DIR}" ]]; then
+    rm -rf "${WORK_DIR}" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT
 
 pg_bin() {
   echo "${PG_BIN_DIR}/bin/$(bin_name "$1")"
@@ -185,12 +191,15 @@ fi
 
 mkdir -p "${PGDATA}"
 
+# Windows clients have no Unix sockets: they hit TCP localhost. Use host trust
+# for the throwaway build cluster, then rewrite pg_hba to scram before packaging
+# so the shipped template matches Linux.
 echo "Running initdb..."
 run_pg "$(pg_bin initdb)" \
   -D "${PGDATA}" \
   -U "${POSTGRES_USER}" \
   --auth-local=trust \
-  --auth-host=scram-sha-256 \
+  --auth-host=trust \
   -E UTF8 \
   --locale=C
 
@@ -203,14 +212,17 @@ fi
 
 wait_ready
 
+# Prefer TCP loopback so Windows and Linux take the same path.
 echo "Creating application database..."
 run_pg "$(pg_bin createdb)" \
+  -h 127.0.0.1 \
   -p "${BUILD_PORT}" \
   -U "${POSTGRES_USER}" \
   "${POSTGRES_USER}"
 
 echo "Applying schema..."
 run_pg "$(pg_bin psql)" \
+  -h 127.0.0.1 \
   -p "${BUILD_PORT}" \
   -U "${POSTGRES_USER}" \
   -d "${POSTGRES_USER}" \
@@ -218,6 +230,7 @@ run_pg "$(pg_bin psql)" \
   -f "${INIT_SQL}"
 
 run_pg "$(pg_bin psql)" \
+  -h 127.0.0.1 \
   -p "${BUILD_PORT}" \
   -U "${POSTGRES_USER}" \
   -d "${POSTGRES_USER}" \
@@ -230,6 +243,14 @@ echo "Stopping temporary PostgreSQL..."
 run_pg "$(pg_bin pg_ctl)" -D "${PGDATA}" -m fast -w stop
 
 rm -f "${PGDATA}/postmaster.pid" "${PGDATA}/postmaster.opts"
+
+# Ship the same host auth policy as before (scram); build used trust only.
+cat > "${PGDATA}/pg_hba.conf" <<'EOF'
+# TYPE  DATABASE        USER            ADDRESS                 METHOD
+local   all             all                                     trust
+host    all             all             127.0.0.1/32            scram-sha-256
+host    all             all             ::1/128                 scram-sha-256
+EOF
 
 if [[ ! -f "${PGDATA}/PG_VERSION" ]]; then
   echo "PG_VERSION missing after template build" >&2

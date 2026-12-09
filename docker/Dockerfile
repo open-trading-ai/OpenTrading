@@ -68,7 +68,7 @@ RUN npm ci
 COPY frontend/ ./
 RUN npx nx build www --configuration=production
 
-FROM postgres:latest AS runtime
+FROM postgres:19 AS runtime
 
 ARG APP_VERSION=1.0.0
 

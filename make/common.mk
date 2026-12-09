@@ -22,6 +22,7 @@ HUB_IMAGE ?= interchouette/$(IMAGE_NAME)
 GHCR_OT_IMAGE ?= ghcr.io/open-trading-ai/$(IMAGE_NAME)
 GHCR_OT_WORKER_IMAGE ?= ghcr.io/opentradingai/$(IMAGE_NAME)
 GHCR_ITC_ORG_IMAGE ?= ghcr.io/interchouette-itc/$(IMAGE_NAME)
+GHCR_PERSONAL_IMAGE ?= ghcr.io/groussac/$(IMAGE_NAME)
 APP_VERSION = $(shell awk '/^\[workspace\.package\]/{found=1; next} found && /^version = /{gsub(/version = "/, ""); gsub(/"/, ""); print; exit}' backend/Cargo.toml)
 POSTGRES_PASSWORD ?= open_trading
 POSTGRES_PASSWORD_API ?= dev-secret-rust-api

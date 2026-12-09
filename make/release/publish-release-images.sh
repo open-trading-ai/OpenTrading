@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: BUSL-1.1
 #
 # Build the all-in-one image and tag/push open-trading to Hub + product GHCR +
-# OpenTradingAI worker + Interchouette-ITC org.
-# Usage: publish-release-images.sh [all|build|push-hub|push-ghcr-ot|push-ghcr-ot-worker]
+# OpenTradingAI + Interchouette-ITC org + personal groussac.
+# Usage: publish-release-images.sh [all|build|push-hub|push-ghcr-ot|push-ghcr-ot-worker|push-ghcr-personal]
 #   all (default): build, tag, and push every destination (tests / single-login).
 #   build: build and tag only.
 #   push-*: push tags for that destination (login first in CI).
@@ -26,6 +26,7 @@ hub_image="${DOCKER_USERNAME}/${IMAGE_NAME}"
 ot_image="ghcr.io/open-trading-ai/${IMAGE_NAME}"
 ot_worker_image="ghcr.io/opentradingai/${IMAGE_NAME}"
 itc_org_image="ghcr.io/interchouette-itc/${IMAGE_NAME}"
+personal_image="ghcr.io/groussac/${IMAGE_NAME}"
 local_tag=open-trading-release:local
 
 tag_destinations() {
@@ -51,6 +52,7 @@ build_and_tag() {
   tag_destinations "$ot_image"
   tag_destinations "$ot_worker_image"
   tag_destinations "$itc_org_image"
+  tag_destinations "$personal_image"
 }
 
 case "$ACTION" in
@@ -67,15 +69,19 @@ case "$ACTION" in
     push_destination "$ot_worker_image"
     push_destination "$itc_org_image"
     ;;
+  push-ghcr-personal)
+    push_destination "$personal_image"
+    ;;
   all)
     build_and_tag
     push_destination "$hub_image"
     push_destination "$ot_image"
     push_destination "$ot_worker_image"
     push_destination "$itc_org_image"
+    push_destination "$personal_image"
     ;;
   *)
-    echo "Usage: $0 [all|build|push-hub|push-ghcr-ot|push-ghcr-ot-worker]" >&2
+    echo "Usage: $0 [all|build|push-hub|push-ghcr-ot|push-ghcr-ot-worker|push-ghcr-personal]" >&2
     exit 1
     ;;
 esac

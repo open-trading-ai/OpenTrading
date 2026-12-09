@@ -61,6 +61,7 @@ docker-help:
 	@echo "  make docker-push-dev-ghcr-ot          push tip to $(GHCR_OT_IMAGE) (hosted demo)"
 	@echo "  make docker-push-dev-ghcr-ot-worker   push tip to $(GHCR_OT_WORKER_IMAGE)"
 	@echo "  make docker-push-dev-ghcr-itc-org     push tip to $(GHCR_ITC_ORG_IMAGE)"
+	@echo "  make docker-push-dev-ghcr-personal    push tip to $(GHCR_PERSONAL_IMAGE)"
 	@echo "  make docker-hub-desc                  sync Hub Overview from docker/DOCKERHUB.md"
 	@echo "  make docker-build / docker-push       build / push REGISTRY/TAG (default $(APP_IMAGE):$(TAG))"
 
@@ -71,6 +72,7 @@ docker-build-dev:
 	docker tag $(HUB_IMAGE):$(TIP_TAG) $(GHCR_OT_IMAGE):$(TIP_TAG)
 	docker tag $(HUB_IMAGE):$(TIP_TAG) $(GHCR_OT_WORKER_IMAGE):$(TIP_TAG)
 	docker tag $(HUB_IMAGE):$(TIP_TAG) $(GHCR_ITC_ORG_IMAGE):$(TIP_TAG)
+	docker tag $(HUB_IMAGE):$(TIP_TAG) $(GHCR_PERSONAL_IMAGE):$(TIP_TAG)
 	docker tag $(HUB_IMAGE):$(TIP_TAG) $(APP_IMAGE):$(TIP_TAG)
 
 docker-push-dev-hub:
@@ -85,6 +87,9 @@ docker-push-dev-ghcr-ot-worker:
 docker-push-dev-ghcr-itc-org:
 	docker push $(GHCR_ITC_ORG_IMAGE):$(TIP_TAG)
 
+docker-push-dev-ghcr-personal:
+	docker push $(GHCR_PERSONAL_IMAGE):$(TIP_TAG)
+
 # Sync Hub Overview from docker/DOCKERHUB.md (needs DOCKER_* or docker login).
 docker-hub-desc:
 	python3 docker/sync-hub-description.py
@@ -98,7 +103,7 @@ docker-smoke-image:
 
 .PHONY: docker-help docker-check-image docker-smoke-image docker-build-dev \
 	docker-push-dev-hub docker-push-dev-ghcr-ot docker-push-dev-ghcr-ot-worker \
-	docker-push-dev-ghcr-itc-org docker-hub-desc
+	docker-push-dev-ghcr-itc-org docker-push-dev-ghcr-personal docker-hub-desc
 
 docker-push:
 	docker push $(APP_IMAGE):$(TAG)

@@ -57,7 +57,7 @@ test("collects expected Linux assets and rejects a missing package", () => {
 });
 
 for (const channel of ["stable", "pre-release"]) {
-  test(`${channel} image tags go to four registries`, () => {
+  test(`${channel} image tags go to five registries`, () => {
     fixture((dir) => {
       const bin = join(dir, "bin");
       const log = join(dir, "docker.log");
@@ -78,12 +78,13 @@ for (const channel of ["stable", "pre-release"]) {
       const calls = readFileSync(log, "utf8").trim().split("\n");
       const pushes = calls.filter((line) => line.startsWith("push "));
       const expectedTag = channel === "stable" ? "1.2.3" : "pre-release";
-      assert.equal(pushes.length, channel === "stable" ? 8 : 4);
+      assert.equal(pushes.length, channel === "stable" ? 10 : 5);
       for (const image of [
         "example/open-trading",
         "ghcr.io/open-trading-ai/open-trading",
         "ghcr.io/opentradingai/open-trading",
         "ghcr.io/interchouette-itc/open-trading",
+        "ghcr.io/groussac/open-trading",
       ]) {
         assert.ok(pushes.includes(`push ${image}:${expectedTag}`));
         assert.equal(
@@ -91,10 +92,6 @@ for (const channel of ["stable", "pre-release"]) {
           channel === "stable",
         );
       }
-      assert.equal(
-        pushes.some((line) => line.includes("groussac")),
-        false,
-      );
       assert.equal(
         pushes.some((line) => line.includes("ghcr.io/interchouette/")),
         false,
@@ -133,6 +130,39 @@ test("push-ghcr-ot-worker pushes worker and ITC org only", () => {
     assert.deepEqual(pushes, [
       "push ghcr.io/opentradingai/open-trading:pre-release",
       "push ghcr.io/interchouette-itc/open-trading:pre-release",
+    ]);
+  });
+});
+
+test("push-ghcr-personal pushes groussac only", () => {
+  fixture((dir) => {
+    const bin = join(dir, "bin");
+    const log = join(dir, "docker.log");
+    mkdirSync(bin);
+    writeFileSync(
+      join(bin, "docker"),
+      '#!/bin/sh\nprintf "%s\\n" "$*" >> "$DOCKER_LOG"\n',
+      { mode: 0o755 },
+    );
+    const result = invoke(
+      "publish-release-images.sh",
+      dir,
+      {
+        PATH: `${bin}:${process.env.PATH}`,
+        DOCKER_LOG: log,
+        DOCKER_USERNAME: "example",
+        VERSION: "1.2.3",
+        CHANNEL: "pre-release",
+      },
+      ["push-ghcr-personal"],
+    );
+    assert.equal(result.status, 0, result.stderr);
+    const pushes = readFileSync(log, "utf8")
+      .trim()
+      .split("\n")
+      .filter((line) => line.startsWith("push "));
+    assert.deepEqual(pushes, [
+      "push ghcr.io/groussac/open-trading:pre-release",
     ]);
   });
 });

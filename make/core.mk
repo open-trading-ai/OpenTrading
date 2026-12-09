@@ -45,6 +45,7 @@ clean:
 	llm-dump-models check-license-headers apply-license-headers metadata-check test-frontend ci-backend \
 	docker-help docker-build docker-build-dev docker-push \
 	docker-push-dev-hub docker-push-dev-ghcr-ot docker-push-dev-ghcr-ot-worker docker-push-dev-ghcr-itc-org \
+	docker-push-dev-ghcr-personal \
 	docker-run-dev docker-run-dev-detached docker-stop-dev docker-clean-dev docker-run-prod docker-stop-prod \
 	tauri-build-frontend tauri-spike tauri-dev \
 	desktop-electron desktop-tauri desktop-stage-node

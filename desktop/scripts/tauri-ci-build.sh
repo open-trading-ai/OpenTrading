@@ -43,7 +43,7 @@ echo "==> Downloading PostgreSQL"
 POSTGRES_TARGETS=host bash "${SCRIPT_DIR}/download-postgres.sh"
 
 echo "==> Building PostgreSQL template"
-make -C "${REPO_ROOT}" desktop-build-postgres-template POSTGRES_VERSION="${POSTGRES_VERSION:-16.6.0}"
+make -C "${REPO_ROOT}" desktop-build-postgres-template POSTGRES_VERSION="${POSTGRES_VERSION:-18.7.0}"
 
 echo "==> Staging Node.js from PATH"
 bash "${SCRIPT_DIR}/stage-node.sh"

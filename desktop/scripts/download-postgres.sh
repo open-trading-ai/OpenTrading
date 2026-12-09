@@ -5,7 +5,7 @@
 # Downloads portable PostgreSQL binaries into desktop/electron/binaries/postgres/ (not committed).
 set -euo pipefail
 
-POSTGRES_VERSION="${POSTGRES_VERSION:-16.6.0}"
+POSTGRES_VERSION="${POSTGRES_VERSION:-18.7.0}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=download-common.sh
 source "${SCRIPT_DIR}/download-common.sh"

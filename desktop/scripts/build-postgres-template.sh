@@ -61,6 +61,29 @@ require_binary() {
   fi
 }
 
+# theseus-rs Linux archives link libxml2.so.2 (and friends) from the host.
+ensure_linux_host_libs() {
+  [[ "$(uname -s)" == "Linux" ]] || return 0
+  local postgres_bin
+  postgres_bin="$(pg_bin postgres)"
+  [[ -x "$postgres_bin" ]] || return 0
+  setup_env
+  if "$postgres_bin" -V >/dev/null 2>&1; then
+    return 0
+  fi
+  if command -v apt-get >/dev/null 2>&1 && { [[ "${CI:-}" == "true" ]] || [[ "$(id -u)" -eq 0 ]]; }; then
+    echo "Installing host libs for bundled PostgreSQL (libxml2)..." >&2
+    sudo apt-get update -qq
+    sudo apt-get install -y libxml2 liblz4-1 libzstd1
+  fi
+  if ! "$postgres_bin" -V >/dev/null 2>&1; then
+    echo "Bundled postgres cannot start (missing shared libs, often libxml2.so.2)." >&2
+    echo "Install: sudo apt-get install -y libxml2" >&2
+    ldd "$postgres_bin" >&2 || true
+    exit 1
+  fi
+}
+
 port_in_use() {
   local port="$1"
   if command -v ss >/dev/null 2>&1; then
@@ -145,9 +168,11 @@ start_postgres() {
 }
 
 require_binary pg_ctl
+require_binary postgres
 require_binary initdb
 require_binary psql
 require_binary pg_isready
+ensure_linux_host_libs
 
 if [[ ! -f "${INIT_SQL}" ]]; then
   echo "init.sql not found: ${INIT_SQL}" >&2

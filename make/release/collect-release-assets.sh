@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 Interchouette-ITC
 # SPDX-License-Identifier: BUSL-1.1
+#
+# Collect only product installers / updater metadata from the desktop build
+# output. Never ship unpacked app trees, postgres tools, or linuxdeploy helpers.
 set -euo pipefail
 
 : "${DESKTOP_SHELL:?DESKTOP_SHELL is required}"
@@ -14,12 +17,28 @@ case "$DESKTOP_SHELL" in
 esac
 [[ -d "$source_dir" ]] || { echo "Missing bundle directory: $source_dir" >&2; exit 1; }
 
-while IFS= read -r -d '' file; do
-  name="$(basename "$file")"
+is_product_asset() {
+  local name=$1
   case "$name" in
-    *.AppImage|*.deb|*.rpm|*.exe|*.msi|*.dmg|*.zip|*.blockmap|latest*.yml) ;;
-    *) continue ;;
+    *linuxdeploy*) return 1 ;;
+    OpenTrading.exe) return 1 ;;
+    latest*.yml) return 0 ;;
+    OpenTrading-Setup-*.exe | OpenTrading-Setup-*.exe.blockmap) return 0 ;;
+    OpenTrading*.AppImage | OpenTrading*.deb | OpenTrading*.rpm) return 0 ;;
+    OpenTrading*.dmg | OpenTrading*.dmg.blockmap) return 0 ;;
+    OpenTrading*.zip | OpenTrading*.zip.blockmap) return 0 ;;
+    OpenTrading*_x64-setup.exe | OpenTrading*_en-US.msi | OpenTrading*.msi) return 0 ;;
+    *) return 1 ;;
   esac
+}
+
+while IFS= read -r -d '' file; do
+  # Skip unpacked Electron trees (postgres / node / sidecar .exe noise).
+  case "$file" in
+    */win-unpacked/* | */linux-unpacked/* | */mac/* | */mac-arm64/*) continue ;;
+  esac
+  name="$(basename "$file")"
+  is_product_asset "$name" || continue
   if [[ "$DESKTOP_SHELL" == tauri && "$name" != OpenTrading-Tauri-* ]]; then
     name="OpenTrading-Tauri-$name"
   fi
@@ -41,8 +60,12 @@ case "$PLATFORM" in
     require_asset '*.rpm'
     ;;
   windows-x64)
-    require_asset '*.exe'
-    if [[ "$DESKTOP_SHELL" == tauri ]]; then require_asset '*.msi'; fi
+    if [[ "$DESKTOP_SHELL" == electron ]]; then
+      require_asset 'OpenTrading-Setup-*.exe'
+    else
+      require_asset '*_x64-setup.exe'
+      require_asset '*.msi'
+    fi
     ;;
   macos-arm64)
     require_asset '*.dmg'

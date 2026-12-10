@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   mkdtempSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -36,20 +37,31 @@ function invoke(script, cwd, env, args = []) {
 test("collects expected Linux assets and rejects a missing package", () => {
   fixture((dir) => {
     const source = join(dir, "desktop/electron/release");
-    mkdirSync(source, { recursive: true });
+    const unpacked = join(source, "win-unpacked");
+    mkdirSync(unpacked, { recursive: true });
     for (const name of [
-      "OpenTrading.AppImage",
-      "OpenTrading.deb",
-      "OpenTrading.rpm",
+      "OpenTrading-1.0.0.AppImage",
+      "OpenTrading-1.0.0.deb",
+      "OpenTrading-1.0.0.rpm",
       "latest-linux.yml",
     ]) {
       writeFileSync(join(source, name), "fixture");
     }
+    // Noise that must not be collected (old broad *.exe / recursive find).
+    writeFileSync(join(unpacked, "postgres.exe"), "junk");
+    writeFileSync(join(unpacked, "OpenTrading.exe"), "junk");
+    writeFileSync(join(source, "linuxdeploy-x86_64.AppImage"), "junk");
     const env = { DESKTOP_SHELL: "electron", PLATFORM: "linux-x64" };
     const success = invoke("collect-release-assets.sh", dir, env);
     assert.equal(success.status, 0, success.stderr);
+    assert.deepEqual(readdirSync(join(dir, "release-assets")).sort(), [
+      "OpenTrading-1.0.0.AppImage",
+      "OpenTrading-1.0.0.deb",
+      "OpenTrading-1.0.0.rpm",
+      "latest-linux.yml",
+    ]);
     rmSync(join(dir, "release-assets"), { recursive: true });
-    rmSync(join(source, "OpenTrading.rpm"));
+    rmSync(join(source, "OpenTrading-1.0.0.rpm"));
     const failure = invoke("collect-release-assets.sh", dir, env);
     assert.notEqual(failure.status, 0);
     assert.match(failure.stderr, /Missing.*rpm/);

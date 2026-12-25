@@ -30,7 +30,9 @@
     'docs.open-trading.dev': { section: 'docs', domain: 'open-trading.dev' },
   };
 
-  const site = SITES[String(window.location.hostname || '').toLowerCase()];
+  const hostname = String(window.location.hostname || '').toLowerCase();
+  // Own properties only: inherited names such as 'constructor' must not pass the allowlist.
+  const site = Object.hasOwn(SITES, hostname) ? SITES[hostname] : undefined;
   if (window.__otGaBooted || !site) {
     return;
   }
@@ -280,9 +282,12 @@
 
   function maybeBanner() {
     // Re-read: another tab on the same domain may have decided meanwhile.
-    if (readChoice() === null) {
+    const current = readChoice();
+    if (current === null) {
       showBanner();
     } else {
+      // Apply the re-read choice: another tab may have changed it since the load-time read.
+      window.gtag('consent', 'update', current === 'granted' ? ANALYTICS_GRANTED : DENIED);
       removeBanner();
     }
   }

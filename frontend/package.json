@@ -167,7 +167,7 @@
     "@ffmpeg-installer/linux-x64@4.1.0": true,
     "@scarf/scarf": false,
     "msgpackr-extract@3.0.7": true,
-    "cypress@16.5.0": true,
+    "cypress@16.7.0": true,
     "@swc/core@1.16.30": true,
     "nx@24.1.1": true,
     "lmdb@3.5.9": true

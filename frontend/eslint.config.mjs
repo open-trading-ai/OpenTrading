@@ -18,6 +18,8 @@ export default [
           allow: [
             '^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$',
             '^\\.\\./\\.\\./\\.\\./\\.\\./\\.\\./package\\.json$',
+            '^open-trading-wasm$',
+            '^open-trading-wasm/.+$',
           ],
           depConstraints: [
             {

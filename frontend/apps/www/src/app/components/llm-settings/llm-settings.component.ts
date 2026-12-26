@@ -57,14 +57,7 @@ export class LlmSettingsComponent {
 
   protected readonly freeKeyProviders = computed(() =>
     this.keyProviders.filter((id) =>
-      [
-        'groq',
-        'openrouter',
-        'gemini',
-        'cerebras',
-        'huggingface',
-        'github',
-      ].includes(id),
+      ['groq', 'openrouter', 'gemini', 'cerebras', 'huggingface'].includes(id),
     ),
   );
 

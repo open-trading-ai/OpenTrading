@@ -72,12 +72,12 @@ describe('LlmModelsService', () => {
     let responseSource = '';
     let responseModels: string[] = [];
 
-    service.refreshModelsWithSource('github').subscribe((res) => {
+    service.refreshModelsWithSource('zai').subscribe((res) => {
       responseSource = res.source;
       responseModels = res.models.map((m) => m.id);
     });
 
-    const req = httpMock.expectOne('/trading/llm/github/models');
+    const req = httpMock.expectOne('/trading/llm/zai/models');
     expect(req.request.method).toBe('POST');
     req.flush({
       source: 'api',

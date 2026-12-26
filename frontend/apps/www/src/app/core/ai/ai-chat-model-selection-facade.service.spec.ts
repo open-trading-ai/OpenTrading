@@ -25,9 +25,9 @@ describe('AiChatModelSelectionFacadeService', () => {
   let httpMock: HttpTestingController;
   let storage: Map<string, unknown>;
 
-  let financeProvider: LlmProviderId = 'github';
-  let chatProvider: LlmProviderId = 'github';
-  let visionProvider: LlmProviderId = 'github';
+  let financeProvider: LlmProviderId = 'zai';
+  let chatProvider: LlmProviderId = 'zai';
+  let visionProvider: LlmProviderId = 'zai';
   let providerModelsError: string | null = null;
 
   const mutators: AiChatModelSelectionMutators = {
@@ -71,9 +71,9 @@ describe('AiChatModelSelectionFacadeService', () => {
 
   beforeEach(() => {
     storage = new Map();
-    financeProvider = 'github';
-    chatProvider = 'github';
-    visionProvider = 'github';
+    financeProvider = 'zai';
+    chatProvider = 'zai';
+    visionProvider = 'zai';
     providerModelsError = null;
 
     TestBed.configureTestingModule({
@@ -112,7 +112,7 @@ describe('AiChatModelSelectionFacadeService', () => {
               }) => {
                 handlers.next?.({
                   providers: [
-                    { id: 'github', available: true },
+                    { id: 'zai', available: true },
                     { id: 'groq', available: true },
                   ],
                 });
@@ -159,19 +159,19 @@ describe('AiChatModelSelectionFacadeService', () => {
   });
 
   it('loads different providers in parallel without blocking', () => {
-    financeProvider = 'github';
+    financeProvider = 'zai';
     chatProvider = 'groq';
-    visionProvider = 'github';
+    visionProvider = 'zai';
 
-    facade.loadProviderModels('github', false, selectionState(), mutators);
+    facade.loadProviderModels('zai', false, selectionState(), mutators);
     facade.loadProviderModels('groq', false, selectionState(), mutators);
 
-    const githubReq = httpMock.expectOne('/trading/llm/github/models');
+    const zaiReq = httpMock.expectOne('/trading/llm/zai/models');
     const groqReq = httpMock.expectOne('/trading/llm/groq/models');
-    expect(githubReq.request.method).toBe('POST');
+    expect(zaiReq.request.method).toBe('POST');
     expect(groqReq.request.method).toBe('POST');
 
-    githubReq.flush({
+    zaiReq.flush({
       source: 'api',
       models: [{ id: 'gpt-4.1-mini', label: 'gpt-4.1-mini' }],
     });
@@ -180,7 +180,7 @@ describe('AiChatModelSelectionFacadeService', () => {
       models: [{ id: 'llama-3.3-70b', label: 'llama-3.3-70b' }],
     });
 
-    expect(facade.modelOptionsForProvider('github').map((m) => m.id)).toEqual([
+    expect(facade.modelOptionsForProvider('zai').map((m) => m.id)).toEqual([
       'gpt-4.1-mini',
     ]);
     expect(facade.modelOptionsForProvider('groq').map((m) => m.id)).toEqual([
@@ -189,23 +189,23 @@ describe('AiChatModelSelectionFacadeService', () => {
   });
 
   it('reports error when model fetch fails without scheduling another request', () => {
-    facade.loadProviderModels('github', false, selectionState(), mutators);
+    facade.loadProviderModels('zai', false, selectionState(), mutators);
 
-    const req = httpMock.expectOne('/trading/llm/github/models');
+    const req = httpMock.expectOne('/trading/llm/zai/models');
     req.flush({
       source: 'error',
       models: [],
       error: 'temporary failure',
     });
 
-    expect(facade.modelOptionsForProvider('github')).toEqual([]);
+    expect(facade.modelOptionsForProvider('zai')).toEqual([]);
     expect(providerModelsError).toBe('temporary failure');
-    httpMock.expectNone('/trading/llm/github/models');
+    httpMock.expectNone('/trading/llm/zai/models');
   });
 
   it('reloads models when provider availability refresh finds an empty list', () => {
-    facade.loadProviderModels('github', false, selectionState(), mutators);
-    const failed = httpMock.expectOne('/trading/llm/github/models');
+    facade.loadProviderModels('zai', false, selectionState(), mutators);
+    const failed = httpMock.expectOne('/trading/llm/zai/models');
     failed.flush({
       source: 'error',
       models: [],
@@ -214,22 +214,22 @@ describe('AiChatModelSelectionFacadeService', () => {
 
     facade.refreshProviderAvailability(selectionState(), mutators);
 
-    const reload = httpMock.expectOne('/trading/llm/github/models');
+    const reload = httpMock.expectOne('/trading/llm/zai/models');
     reload.flush({
       source: 'api',
       models: [{ id: 'gpt-4.1-mini', label: 'gpt-4.1-mini' }],
     });
 
-    expect(facade.modelOptionsForProvider('github').map((m) => m.id)).toEqual([
+    expect(facade.modelOptionsForProvider('zai').map((m) => m.id)).toEqual([
       'gpt-4.1-mini',
     ]);
     expect(providerModelsError).toBeNull();
   });
 
   it('loads models when provider changes', () => {
-    facade.loadProviderModels('github', false, selectionState(), mutators);
-    const githubReq = httpMock.expectOne('/trading/llm/github/models');
-    githubReq.flush({
+    facade.loadProviderModels('zai', false, selectionState(), mutators);
+    const zaiReq = httpMock.expectOne('/trading/llm/zai/models');
+    zaiReq.flush({
       source: 'error',
       models: [],
       error: 'temporary failure',
@@ -247,6 +247,6 @@ describe('AiChatModelSelectionFacadeService', () => {
     expect(facade.modelOptionsForProvider('groq').map((m) => m.id)).toEqual([
       'llama-3.3-70b',
     ]);
-    httpMock.expectNone('/trading/llm/github/models');
+    httpMock.expectNone('/trading/llm/zai/models');
   });
 });

@@ -412,13 +412,14 @@ function buildRustApiEnv(postgresPortValue) {
   if (envPath) {
     const llmKeys = configuredLlmEnvKeys(backendEnv);
     const demo = llmEnv.LLM_DEMO_KEYS_ENABLED ?? "(unset)";
-    const github = llmEnv.GITHUB_MODELS_API_KEY?.trim();
+    const groq = llmEnv.GROQ_API_KEY?.trim();
+    const zai = llmEnv.ZAI_API_KEY?.trim();
     console.log(
       `[rust-api] Loaded ${llmKeys.length} LLM vars from ${envPath}` +
         (llmKeys.length > 0 ? ` (${llmKeys.join(", ")})` : ""),
     );
     console.log(
-      `[rust-api] LLM_DEMO_KEYS_ENABLED=${demo}, GITHUB_MODELS_API_KEY=${github ? "(set)" : "(unset)"}`,
+      `[rust-api] LLM_DEMO_KEYS_ENABLED=${demo}, GROQ_API_KEY=${groq ? "(set)" : "(unset)"}, ZAI_API_KEY=${zai ? "(set)" : "(unset)"}`,
     );
     const feedbackKeys = configuredFeedbackEnvKeys(backendEnv);
     const feedbackReady = feedbackKeys.length === 2;

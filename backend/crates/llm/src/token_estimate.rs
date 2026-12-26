@@ -120,17 +120,6 @@ pub fn append_token_estimate_log_block(
     let _ = writeln!(out);
 }
 
-/// Default GitHub low-tier input cap when tier metadata is unavailable.
-#[must_use]
-pub fn github_default_input_token_limit() -> u32 {
-    crate::github_rate_limits::github_low_tier_max_input_tokens()
-}
-
-#[must_use]
-pub fn github_input_token_limit_for_tier(tier: Option<&str>) -> u32 {
-    crate::github_rate_limits::github_max_input_tokens_for_tier(tier)
-}
-
 fn encoding_for_model(model: &str) -> (&'static CoreBPE, &'static str) {
     if let Ok(bpe) = bpe_for_model(model) {
         return (bpe, model_encoding_name(model));
@@ -234,11 +223,6 @@ mod tests {
         let tokens = estimate_vision_tokens_for_dimensions(1024, 768);
         assert!(tokens >= 85);
         assert!(tokens <= 10_000);
-    }
-
-    #[test]
-    fn github_default_limit_is_8000() {
-        assert_eq!(github_default_input_token_limit(), 8000);
     }
 
     #[test]

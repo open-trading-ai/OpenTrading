@@ -198,15 +198,6 @@ pub const PROVIDER_CATALOG: &[ProviderSpec] = &[
         capabilities: CAP_CHAT_VISION,
     },
     ProviderSpec {
-        id: "github",
-        display_name: "GitHub Models",
-        group: "free",
-        kind: ProviderKind::OpenAiCompatible,
-        default_base_url: "https://models.github.ai/inference",
-        env_api_key: "GITHUB_MODELS_API_KEY",
-        capabilities: CAP_CHAT_VISION,
-    },
-    ProviderSpec {
         id: "custom",
         display_name: "Custom endpoint",
         group: "custom",
@@ -242,7 +233,7 @@ mod tests {
 
     #[test]
     fn normalize_known_provider() {
-        assert_eq!(normalize_provider_id("GitHub"), "github");
+        assert_eq!(normalize_provider_id("Groq"), "groq");
         assert_eq!(normalize_provider_id("unknown"), "unknown");
     }
 
@@ -254,9 +245,10 @@ mod tests {
 
     #[test]
     fn catalog_lists_all_providers() {
-        assert_eq!(PROVIDER_CATALOG.len(), 17);
+        assert_eq!(PROVIDER_CATALOG.len(), 16);
+        assert!(!is_known_provider_id("github"));
         let ids: Vec<_> = PROVIDER_CATALOG.iter().map(|p| p.id).collect();
         assert_eq!(ids[ids.len() - 1], "custom");
-        assert_eq!(ids[ids.len() - 2], "github");
+        assert_eq!(ids[ids.len() - 2], "zai-pro");
     }
 }

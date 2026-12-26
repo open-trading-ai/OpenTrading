@@ -190,20 +190,20 @@ mod tests {
     #[test]
     fn format_provider_http_error_extracts_openai_message() {
         let body = r#"{"error":{"message":"model not found","type":"invalid_request_error"}}"#;
-        let err = format_provider_http_error("github", reqwest::StatusCode::BAD_REQUEST, body);
+        let err = format_provider_http_error("groq", reqwest::StatusCode::BAD_REQUEST, body);
         assert_eq!(
             err.detail_message(),
-            "github 400 Bad Request: model not found"
+            "groq 400 Bad Request: model not found"
         );
     }
 
     #[test]
     fn format_provider_http_error_maps_content_filter_to_friendly_message() {
         let body = r#"{"error":{"message":"The response was filtered due to the prompt triggering Azure OpenAI's content management policy.","code":"content_filter","status":400}}"#;
-        let err = format_provider_http_error("github", reqwest::StatusCode::BAD_REQUEST, body);
+        let err = format_provider_http_error("groq", reqwest::StatusCode::BAD_REQUEST, body);
         assert_eq!(
             err.detail_message(),
-            format!("github 400 Bad Request: {CONTENT_FILTER_USER_MESSAGE}")
+            format!("groq 400 Bad Request: {CONTENT_FILTER_USER_MESSAGE}")
         );
         assert!(!err.detail_message().contains('{'));
     }
@@ -211,10 +211,10 @@ mod tests {
     #[test]
     fn format_provider_http_error_falls_back_to_body_snippet_for_non_json() {
         let body = "upstream gateway timeout while waiting for model";
-        let err = format_provider_http_error("github", reqwest::StatusCode::BAD_GATEWAY, body);
+        let err = format_provider_http_error("groq", reqwest::StatusCode::BAD_GATEWAY, body);
         assert_eq!(
             err.detail_message(),
-            "github 502 Bad Gateway: upstream gateway timeout while waiting for model"
+            "groq 502 Bad Gateway: upstream gateway timeout while waiting for model"
         );
     }
 }

@@ -29,6 +29,7 @@ import { AiChatConversationFacadeService } from './ai-chat-conversation-facade.s
 export const PREFERRED_PROVIDER_FALLBACK: readonly LlmProviderId[] = [
   'gemini',
   'groq',
+  'zai',
   'openrouter',
   'cerebras',
   'huggingface',
@@ -38,7 +39,7 @@ export const PREFERRED_PROVIDER_FALLBACK: readonly LlmProviderId[] = [
   'xai',
   'moonshot',
   'ollama',
-  'github',
+  'mistral',
 ];
 
 export interface AiChatModelSelectionState {

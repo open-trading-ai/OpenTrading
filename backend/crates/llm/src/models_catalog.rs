@@ -57,25 +57,25 @@ mod tests {
     use super::*;
 
     #[test]
-    fn github_cohere_command_a_has_no_tools() {
+    fn groq_gpt_oss_supports_tools() {
         assert_eq!(
-            catalog_model_supports_tools("github", "cohere/cohere-command-a"),
-            Some(false)
-        );
-    }
-
-    #[test]
-    fn github_deepseek_r1_has_tools() {
-        assert_eq!(
-            catalog_model_supports_tools("github", "deepseek/deepseek-r1"),
+            catalog_model_supports_tools("groq", "openai/gpt-oss-120b"),
             Some(true)
         );
     }
 
     #[test]
-    fn unknown_github_model_not_in_catalog() {
+    fn unknown_groq_model_not_in_catalog() {
         assert_eq!(
-            catalog_model_supports_tools("github", "nonexistent/model-xyz"),
+            catalog_model_supports_tools("groq", "nonexistent/model-xyz"),
+            None
+        );
+    }
+
+    #[test]
+    fn removed_github_provider_not_in_catalog() {
+        assert_eq!(
+            catalog_model_supports_tools("github", "deepseek/deepseek-r1"),
             None
         );
     }

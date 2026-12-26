@@ -84,7 +84,7 @@ describe('ai-chat-stream.util', () => {
   it('formats empty stream message for cloud providers', () => {
     const msg = formatEmptyStreamMessage(
       [{ phase: 'finance', model: 'gpt-4o-mini', provider: 'openrouter' }],
-      { provider: 'github', model: 'gpt-4' },
+      { provider: 'groq', model: 'gpt-4' },
     );
     expect(msg).toContain('OpenRouter');
     expect(msg).toContain('gpt-4o-mini');
@@ -99,14 +99,14 @@ describe('ai-chat-stream.util', () => {
 
   it('appends phase error section with same header shape as success', () => {
     const text = appendPhaseErrorSection(
-      'Finance analysis (GitHub · gpt-4o-mini)\nDone',
-      { phase: 'chat', provider: 'github', model: 'gpt-4o-mini' },
-      'github 413 Payload Too Large',
+      'Finance analysis (Groq · gpt-4o-mini)\nDone',
+      { phase: 'chat', provider: 'groq', model: 'gpt-4o-mini' },
+      'groq 413 Payload Too Large',
       humanizeChatStreamPhase,
     );
-    expect(text).toContain('Finance analysis (GitHub · gpt-4o-mini)');
-    expect(text).toContain('Chat synthesis (GitHub Models · gpt-4o-mini)');
-    expect(text).toContain('github 413 Payload Too Large');
+    expect(text).toContain('Finance analysis (Groq · gpt-4o-mini)');
+    expect(text).toContain('Chat synthesis (Groq · gpt-4o-mini)');
+    expect(text).toContain('groq 413 Payload Too Large');
     expect(text).not.toContain('Chat synthesis failed:');
   });
 
@@ -116,7 +116,7 @@ describe('ai-chat-stream.util', () => {
         {
           phase: 'finance',
           model: 'gpt-4o-mini',
-          provider: 'github',
+          provider: 'groq',
           content: 'Analysis text',
         },
       ],
@@ -124,7 +124,7 @@ describe('ai-chat-stream.util', () => {
         {
           phase: 'finance',
           model: 'gpt-4o-mini',
-          provider: 'github',
+          provider: 'groq',
           state: 'answered',
           inputTokens: 3928,
           usageInputTokens: 3944,
@@ -132,7 +132,7 @@ describe('ai-chat-stream.util', () => {
         {
           phase: 'chat',
           model: 'gpt-4o-mini',
-          provider: 'github',
+          provider: 'groq',
           state: 'thinking',
           inputTokens: 5557,
         },
@@ -140,8 +140,8 @@ describe('ai-chat-stream.util', () => {
       'tokens_limit_reached',
       humanizeChatStreamPhase,
     );
-    expect(content).toContain('Finance analysis (GitHub Models · gpt-4o-mini)');
-    expect(content).toContain('Chat synthesis (GitHub Models · gpt-4o-mini)');
+    expect(content).toContain('Finance analysis (Groq · gpt-4o-mini)');
+    expect(content).toContain('Chat synthesis (Groq · gpt-4o-mini)');
     expect(content).toContain('tokens_limit_reached');
     expect(content).not.toContain('Chat synthesis failed:');
   });

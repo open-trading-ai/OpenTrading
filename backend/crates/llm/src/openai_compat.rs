@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Interchouette-ITC
 // SPDX-License-Identifier: BUSL-1.1
 
-//! OpenAI-compatible chat API client (Groq, `OpenRouter`, GitHub, etc.).
+//! OpenAI-compatible chat API client (Groq, `OpenRouter`, Z.ai, etc.).
 
 use crate::{
     ChatStream, ChatStreamItem, LlmClient, LlmError, LlmMessage, LlmModelEntry, LlmResponse,
@@ -16,8 +16,6 @@ use std::pin::pin;
 use tokio_stream::wrappers::ReceiverStream;
 
 const STREAM_BUFFER: usize = 16;
-const GITHUB_API_VERSION: &str = "2026-03-10";
-const GITHUB_CATALOG_URL: &str = "https://models.github.ai/catalog/models";
 const OPENROUTER_PUBLIC_MODELS_URL: &str = "https://openrouter.ai/api/v1/models";
 const APP_TITLE: &str = "Open Trading";
 const APP_HTTP_REFERER: &str = "https://open-trading.local";
@@ -116,7 +114,6 @@ pub enum OpenAiCompatFlavor {
     OpenRouter,
     Cerebras,
     HuggingFace,
-    GitHub,
     Mistral,
     Zai,
     Cohere,
@@ -134,7 +131,6 @@ impl OpenAiCompatFlavor {
             "openrouter" => Self::OpenRouter,
             "cerebras" => Self::Cerebras,
             "huggingface" => Self::HuggingFace,
-            "github" => Self::GitHub,
             "mistral" | "mistral-scale" => Self::Mistral,
             "zai" | "zai-pro" => Self::Zai,
             "cohere" => Self::Cohere,
@@ -194,11 +190,7 @@ impl OpenAiCompatibleClient {
     }
 
     fn models_url(&self) -> String {
-        if self.flavor == OpenAiCompatFlavor::GitHub {
-            GITHUB_CATALOG_URL.to_string()
-        } else {
-            format!("{}/models", self.base_url)
-        }
+        format!("{}/models", self.base_url)
     }
 
     fn apply_auth(&self, builder: RequestBuilder) -> RequestBuilder {
@@ -212,9 +204,6 @@ impl OpenAiCompatibleClient {
             OpenAiCompatFlavor::OpenRouter => builder
                 .header("HTTP-Referer", APP_HTTP_REFERER)
                 .header("X-Title", APP_TITLE),
-            OpenAiCompatFlavor::GitHub => builder
-                .header("Accept", "application/vnd.github+json")
-                .header("X-GitHub-Api-Version", GITHUB_API_VERSION),
             _ => builder,
         };
         self.apply_auth(builder)
@@ -228,9 +217,6 @@ impl OpenAiCompatibleClient {
     pub async fn list_chat_models(&self) -> Result<Vec<LlmModelEntry>, LlmError> {
         if self.flavor == OpenAiCompatFlavor::Zai {
             return list_zai_models(self.provider_id);
-        }
-        if self.flavor == OpenAiCompatFlavor::GitHub {
-            return self.list_github_catalog_models().await;
         }
         let res = self
             .apply_extra_headers(self.client.get(self.models_url()))
@@ -266,25 +252,6 @@ impl OpenAiCompatibleClient {
                     Some(capabilities_for_openai_compat_model(self.flavor, &m.id)),
                 )
             })
-            .collect();
-        models.sort_by(|a, b| a.id.cmp(&b.id));
-        Ok(models)
-    }
-
-    async fn list_github_catalog_models(&self) -> Result<Vec<LlmModelEntry>, LlmError> {
-        let res = self
-            .apply_extra_headers(self.client.get(GITHUB_CATALOG_URL))
-            .send()
-            .await?;
-        let status = res.status();
-        let text = res.text().await?;
-        if !status.is_success() {
-            return Err(format_provider_http_error(self.provider_id, status, &text));
-        }
-        let parsed = parse_github_catalog_models(&text)?;
-        let mut models: Vec<LlmModelEntry> = parsed
-            .into_iter()
-            .map(github_catalog_model_to_entry)
             .collect();
         models.sort_by(|a, b| a.id.cmp(&b.id));
         Ok(models)
@@ -373,70 +340,6 @@ fn mistral_model_row_to_entry(m: &MistralModelRow) -> LlmModelEntry {
 }
 
 #[derive(Deserialize)]
-#[serde(untagged)]
-enum GitHubCatalogPayload {
-    List(Vec<GitHubCatalogModel>),
-    Wrapped { models: Vec<GitHubCatalogModel> },
-}
-
-#[derive(Deserialize)]
-struct GitHubCatalogLimits {
-    #[serde(default)]
-    max_input_tokens: Option<u32>,
-    #[serde(default)]
-    max_output_tokens: Option<u32>,
-}
-
-#[derive(Deserialize)]
-struct GitHubCatalogModel {
-    id: String,
-    name: Option<String>,
-    #[serde(default)]
-    rate_limit_tier: Option<String>,
-    #[serde(default)]
-    capabilities: Option<Vec<String>>,
-    #[serde(default)]
-    supported_input_modalities: Option<Vec<String>>,
-    #[serde(default)]
-    limits: Option<GitHubCatalogLimits>,
-}
-
-fn parse_github_catalog_models(text: &str) -> Result<Vec<GitHubCatalogModel>, LlmError> {
-    let payload: GitHubCatalogPayload = serde_json::from_str(text)?;
-    Ok(match payload {
-        GitHubCatalogPayload::List(models) | GitHubCatalogPayload::Wrapped { models } => models,
-    })
-}
-
-fn github_catalog_model_to_entry(m: GitHubCatalogModel) -> LlmModelEntry {
-    let id = m.id.clone();
-    let vision = m
-        .capabilities
-        .as_ref()
-        .is_some_and(|c| c.iter().any(|cap| cap == "vision"))
-        || m.supported_input_modalities
-            .as_ref()
-            .is_some_and(|mods| mods.iter().any(|cap| cap.eq_ignore_ascii_case("image")));
-    let tools = m.capabilities.as_ref().is_some_and(|c| {
-        c.iter()
-            .any(|cap| cap == "tool-calling" || cap == "tools" || cap == "agents")
-    });
-    LlmModelEntry {
-        id: m.id,
-        label: m.name.unwrap_or(id),
-        capabilities: Some(ModelCapabilities {
-            chat: true,
-            vision,
-            tools,
-        }),
-        max_input_tokens: m.limits.as_ref().and_then(|l| l.max_input_tokens),
-        max_output_tokens: m.limits.as_ref().and_then(|l| l.max_output_tokens),
-        billing: None,
-        rate_limit_tier: m.rate_limit_tier,
-    }
-}
-
-#[derive(Deserialize)]
 struct OpenAiUsage {
     prompt_tokens: Option<u32>,
     completion_tokens: Option<u32>,
@@ -461,7 +364,7 @@ struct OpenAiStreamDelta {
 const GROQ_VISION_MODELS: &[&str] = &[
     "meta-llama/llama-4-scout-17b-16e-instruct",
     "meta-llama/llama-4-maverick-17b-128e-instruct",
-    "qwen/qwen3.6-27b",
+    "qwen/qwen3.8-27b",
     "llava-v1.5-7b-4096-preview",
 ];
 
@@ -532,7 +435,7 @@ fn is_groq_vision_model(id: &str) -> bool {
         return true;
     }
     (lower.contains("llama-4-scout") || lower.contains("llama-4-maverick"))
-        || lower.starts_with("qwen/qwen3.6")
+        || lower.starts_with("qwen/qwen3.8")
         || lower.contains("llava")
 }
 
@@ -850,10 +753,6 @@ async fn run_openai_stream_request(
         builder = builder
             .header("HTTP-Referer", APP_HTTP_REFERER)
             .header("X-Title", APP_TITLE);
-    } else if flavor == OpenAiCompatFlavor::GitHub {
-        builder = builder
-            .header("Accept", "application/vnd.github+json")
-            .header("X-GitHub-Api-Version", GITHUB_API_VERSION);
     }
     let res = match builder.json(body).send().await {
         Ok(r) => r,
@@ -916,47 +815,6 @@ async fn run_openai_stream_request(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn parse_github_catalog_array_response() {
-        let json = r#"[
-            {
-                "id": "openai/gpt-4.1-mini",
-                "name": "GPT-4.1 mini",
-                "rate_limit_tier": "Low",
-                "capabilities": ["chat", "tool-calling"],
-                "supported_input_modalities": ["text"],
-                "limits": {"max_input_tokens": 1048576, "max_output_tokens": 32768}
-            },
-            {
-                "id": "openai/gpt-4o",
-                "name": "GPT-4o",
-                "rate_limit_tier": "High",
-                "capabilities": ["vision"],
-                "supported_input_modalities": ["text", "image"]
-            }
-        ]"#;
-        let models = parse_github_catalog_models(json).unwrap();
-        assert_eq!(models.len(), 2);
-        let entries: Vec<_> = models
-            .into_iter()
-            .map(github_catalog_model_to_entry)
-            .collect();
-        assert_eq!(entries[0].id, "openai/gpt-4.1-mini");
-        assert_eq!(entries[0].rate_limit_tier.as_deref(), Some("Low"));
-        assert!(!entries[0].capabilities.as_ref().is_some_and(|c| c.vision));
-        assert_eq!(entries[0].max_output_tokens, Some(32768));
-        assert_eq!(entries[1].rate_limit_tier.as_deref(), Some("High"));
-        assert!(entries[1].capabilities.as_ref().is_some_and(|c| c.vision));
-    }
-
-    #[test]
-    fn parse_github_catalog_wrapped_response() {
-        let json = r#"{"models":[{"id":"meta-llama/llama-3.3-70b-instruct","name":"Llama 3.3"}]}"#;
-        let models = parse_github_catalog_models(json).unwrap();
-        assert_eq!(models.len(), 1);
-        assert_eq!(models[0].id, "meta-llama/llama-3.3-70b-instruct");
-    }
 
     #[test]
     fn provider_has_public_model_catalog_for_openrouter_only() {
@@ -1025,7 +883,8 @@ mod tests {
         assert!(is_groq_vision_model(
             "meta-llama/llama-4-scout-17b-16e-instruct"
         ));
-        assert!(is_groq_vision_model("qwen/qwen3.6-27b"));
+        assert!(is_groq_vision_model("qwen/qwen3.8-27b"));
+        assert!(!is_groq_vision_model("qwen/qwen3.6-27b"));
         assert!(is_groq_vision_model(
             "meta-llama/llama-4-maverick-17b-128e-instruct"
         ));
@@ -1108,19 +967,6 @@ mod tests {
         let caps =
             capabilities_for_openai_compat_model(OpenAiCompatFlavor::Groq, "groq/compound-mini");
         assert!(!caps.tools);
-    }
-
-    #[test]
-    fn model_supports_local_tools_uses_catalog_for_github() {
-        assert!(!model_supports_local_tools(
-            "github",
-            "cohere/cohere-command-a"
-        ));
-        assert!(model_supports_local_tools("github", "deepseek/deepseek-r1"));
-        assert!(!model_supports_local_tools(
-            "github",
-            "nonexistent/model-xyz"
-        ));
     }
 
     #[test]

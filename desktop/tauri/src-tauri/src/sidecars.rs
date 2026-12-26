@@ -342,10 +342,14 @@ fn build_rust_api_env(paths: &SidecarPaths) -> HashMap<String, String> {
             .get("LLM_DEMO_KEYS_ENABLED")
             .map(String::as_str)
             .unwrap_or("(unset)");
-        let github_set = llm_env
-            .get("GITHUB_MODELS_API_KEY")
-            .map(|v| !v.trim().is_empty())
-            .unwrap_or(false);
+        let is_set = |key: &str| {
+            llm_env
+                .get(key)
+                .map(|v| !v.trim().is_empty())
+                .unwrap_or(false)
+        };
+        let groq_set = is_set("GROQ_API_KEY");
+        let zai_set = is_set("ZAI_API_KEY");
         println!(
             "[rust-api] Loaded {} LLM vars from {}{}",
             llm_keys.len(),
@@ -357,8 +361,9 @@ fn build_rust_api_env(paths: &SidecarPaths) -> HashMap<String, String> {
             }
         );
         println!(
-            "[rust-api] LLM_DEMO_KEYS_ENABLED={demo}, GITHUB_MODELS_API_KEY={}",
-            if github_set { "(set)" } else { "(unset)" }
+            "[rust-api] LLM_DEMO_KEYS_ENABLED={demo}, GROQ_API_KEY={}, ZAI_API_KEY={}",
+            if groq_set { "(set)" } else { "(unset)" },
+            if zai_set { "(set)" } else { "(unset)" }
         );
         let feedback_keys = configured_feedback_env_keys(&backend.vars);
         if feedback_keys.len() != 2 {

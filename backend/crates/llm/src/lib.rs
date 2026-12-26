@@ -21,10 +21,10 @@ pub(crate) fn sanitize_tool_arguments(arguments: &str) -> String {
 
 mod error;
 mod gemini;
-mod github_rate_limits;
 mod image;
 mod input_guard;
 mod mcp_client;
+mod model_quota;
 mod models_catalog;
 mod ollama;
 mod openai;
@@ -41,10 +41,6 @@ pub use anthropic::AnthropicClient;
 pub use billing::{ModelBilling, openrouter_billing_from_pricing, resolve_model_billing};
 pub use error::{LlmError, LlmErrorKind, format_provider_http_error};
 pub use gemini::GeminiClient;
-pub use github_rate_limits::{
-    github_infer_rate_limit_tier_for_model, github_low_tier_max_input_tokens,
-    quota_summary_for_model,
-};
 pub use image::{
     GlobalIllustrationConfig, IllustrationApiConfig, IllustrationEditParams,
     default_illustration_model, edit_image, resolve_global_illustration_config,
@@ -55,6 +51,7 @@ pub use input_guard::{
     scan_user_input,
 };
 pub use mcp_client::McpClient;
+pub use model_quota::quota_summary_for_model;
 pub use models_catalog::catalog_model_supports_tools;
 pub use ollama::OllamaClient;
 pub use openai::OpenAiClient;
@@ -73,8 +70,7 @@ pub use registry::{RouterCredentials, build_router, demo_keys_enabled, provider_
 pub use router::{LlmProvider, LlmRouter, LlmRouterBuilder};
 pub use token_estimate::{
     InputTokenEstimate, append_token_estimate_log_block, estimate_chat_request_input_tokens,
-    estimate_messages_input_tokens, github_default_input_token_limit,
-    github_input_token_limit_for_tier,
+    estimate_messages_input_tokens,
 };
 pub use tools::{ToolProvider, chat_with_tools};
 
@@ -267,7 +263,7 @@ pub type ChatStream = std::pin::Pin<
 /// Client for chat completions used by provider-specific implementations and router.
 #[async_trait::async_trait]
 pub trait LlmClient: Send + Sync {
-    /// Catalog provider id (e.g. `ollama`, `github`).
+    /// Catalog provider id (e.g. `ollama`, `groq`).
     fn provider_id(&self) -> &'static str;
 
     /// Run one chat turn. `tools`: optional tool definitions; `model`: model name for this request.

@@ -20,7 +20,7 @@ export function stubLlmApis(options?: { visionEmpty?: boolean }): void {
       providers: [
         { id: 'ollama', available: true },
         { id: 'groq', available: true },
-        { id: 'github', available: true },
+        { id: 'zai', available: true },
       ],
     },
   }).as('llmProviders');

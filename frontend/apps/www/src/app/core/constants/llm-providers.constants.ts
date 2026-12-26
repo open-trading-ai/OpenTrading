@@ -20,7 +20,6 @@ export const LLM_PROVIDER_IDS = [
   'xai',
   'moonshot',
   'zai-pro',
-  'github',
   'custom',
 ] as const;
 
@@ -43,7 +42,6 @@ export const LLM_PROVIDER_GROUPS: readonly LlmProviderGroup[] = [
       'huggingface',
       'zai',
       'mistral',
-      'github',
     ],
   },
   {
@@ -86,7 +84,6 @@ export const LLM_KEY_PROVIDER_IDS: readonly LlmProviderId[] = [
   'xai',
   'moonshot',
   'zai-pro',
-  'github',
 ];
 
 /** Whether is llm provider id. */
@@ -96,7 +93,6 @@ export function isLlmProviderId(value: string): value is LlmProviderId {
 
 const LLM_PROVIDER_LOGO_FILES: Record<LlmProviderId, string> = {
   ollama: 'ollama.svg',
-  github: 'github.svg',
   groq: 'groq.svg',
   openrouter: 'openrouter.svg',
   gemini: 'gemini.svg',
@@ -123,7 +119,6 @@ export function llmProviderLogoSrc(id: LlmProviderId): string {
 export function formatLlmProviderLabel(id: LlmProviderId): string {
   const labels: Record<LlmProviderId, string> = {
     ollama: 'Ollama',
-    github: 'GitHub Models',
     groq: 'Groq',
     openrouter: 'OpenRouter',
     gemini: 'Google Gemini',

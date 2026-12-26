@@ -1473,33 +1473,31 @@ mod tests {
     }
 
     #[test]
-    fn github_model_dto_includes_quota_summary() {
+    fn model_dto_includes_billing_quota_summary() {
         let entry = open_trading_llm::LlmModelEntry {
-            id: "openai/gpt-4o".into(),
-            label: "GPT-4o".into(),
+            id: "z-ai/glm-5.2:free".into(),
+            label: "GLM 5.2".into(),
             capabilities: None,
-            max_input_tokens: Some(128_000),
-            max_output_tokens: Some(16_384),
-            billing: None,
-            rate_limit_tier: Some("High".into()),
+            max_input_tokens: None,
+            max_output_tokens: None,
+            billing: Some(open_trading_llm::ModelBilling::Free),
+            rate_limit_tier: None,
         };
-        let dtos = to_model_dtos("github", vec![entry]);
+        let dtos = to_model_dtos("openrouter", vec![entry]);
         assert_eq!(dtos.len(), 1);
-        let summary = dtos[0].quota_summary.as_deref().expect("quota summary");
-        assert!(summary.contains("Tier: High"));
-        assert!(summary.contains("req/min"));
+        assert_eq!(dtos[0].quota_summary.as_deref(), Some("Billing: free"));
     }
 
     #[test]
     fn finalize_api_models_returns_all_entries() {
-        let models = finalize_api_models("github", mk_entries(40));
+        let models = finalize_api_models("groq", mk_entries(40));
         assert_eq!(models.len(), 40);
     }
 
     #[test]
     fn resolve_vision_model_without_context_or_env_is_empty_for_cloud() {
         assert_eq!(resolve_vision_model("groq", None), "");
-        assert_eq!(resolve_vision_model("github", None), "");
+        assert_eq!(resolve_vision_model("zai", None), "");
         assert_eq!(
             resolve_vision_model("gemini", None),
             DEFAULT_VISION_GEMINI_MODEL
@@ -1514,7 +1512,7 @@ mod tests {
     #[test]
     fn resolve_finance_model_without_context_or_env_is_empty_for_cloud() {
         assert_eq!(resolve_finance_model("openrouter", None), "");
-        assert_eq!(resolve_finance_model("github", None), "");
+        assert_eq!(resolve_finance_model("zai", None), "");
         assert_eq!(
             resolve_finance_model("gemini", None),
             DEFAULT_FINANCE_GEMINI_MODEL

@@ -133,7 +133,7 @@ describe('normalizeChatMessageContent', () => {
 
   it('leaves provider error bodies untouched', () => {
     const err =
-      'Finance analysis failed: github 400 Bad Request: {"error":{"message":"filtered","code":"content_filter","innererror":{"content_filter_result":{"hate":{"filtered":false,"severity":"safe"}}}}}';
+      'Finance analysis failed: groq 400 Bad Request: {"error":{"message":"filtered","code":"content_filter","innererror":{"content_filter_result":{"hate":{"filtered":false,"severity":"safe"}}}}}';
     const out = normalizeChatMessageContent(err);
     expect(out).toBe(err);
     expect(out).not.toContain('```json');
@@ -152,7 +152,7 @@ describe('looksLikeProviderErrorMessage', () => {
   it('detects finance failure prefix with HTTP status', () => {
     expect(
       looksLikeProviderErrorMessage(
-        'Finance analysis failed: github 400 Bad Request: {"error":{}}',
+        'Finance analysis failed: groq 400 Bad Request: {"error":{}}',
       ),
     ).toBe(true);
   });

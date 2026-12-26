@@ -29,7 +29,6 @@ const DUMP_PROVIDERS: &[&str] = &[
     "cohere",
     "xai",
     "moonshot",
-    "github",
 ];
 
 #[derive(Serialize)]

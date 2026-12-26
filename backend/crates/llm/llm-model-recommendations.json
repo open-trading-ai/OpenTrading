@@ -2,35 +2,18 @@
   "version": "2026-08-18",
   "source_dump": "llm-models-catalog.json",
   "providers": {
-    "github": {
-      "finance": [
-        "openai/gpt-4.1-mini",
-        "openai/gpt-4o",
-        "openai/gpt-5-mini"
-      ],
-      "chat": [
-        "openai/gpt-4.1-nano",
-        "openai/gpt-4o-mini",
-        "mistral-ai/mistral-small-2503"
-      ],
-      "vision": [
-        "openai/gpt-4.1-mini",
-        "meta/llama-4-maverick-17b-128e-instruct-fp8",
-        "microsoft/phi-4-multimodal-instruct"
-      ]
-    },
     "groq": {
       "finance": [
         "openai/gpt-oss-120b",
-        "qwen/qwen3.6-27b",
+        "qwen/qwen3.8-27b",
         "openai/gpt-oss-20b"
       ],
       "chat": [
-        "qwen/qwen3.6-27b",
+        "qwen/qwen3.8-27b",
         "openai/gpt-oss-20b",
         "openai/gpt-oss-120b"
       ],
-      "vision": ["qwen/qwen3.6-27b"]
+      "vision": ["qwen/qwen3.8-27b"]
     },
     "openrouter": {
       "finance": [

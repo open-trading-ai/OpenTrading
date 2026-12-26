@@ -101,25 +101,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn github_finance_recommendation_matches_embedded_json() {
-        assert!(is_recommended(
-            "github",
-            LlmModelRole::Finance,
-            "openai/gpt-4.1-mini"
-        ));
-        assert!(!is_recommended(
-            "github",
-            LlmModelRole::Finance,
-            "openai/gpt-4.1-nano"
-        ));
-    }
-
-    #[test]
     fn groq_vision_recommendations() {
         assert!(is_recommended(
             "groq",
             LlmModelRole::Vision,
-            "qwen/qwen3.6-27b"
+            "qwen/qwen3.8-27b"
         ));
         let flags = recommendation_flags("groq", "openai/gpt-oss-120b");
         assert!(flags.finance);

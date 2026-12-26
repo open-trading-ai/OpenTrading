@@ -1977,15 +1977,6 @@ fn performance_block_from_closes(closes: &[f64]) -> Option<serde_json::Value> {
     ]))
 }
 
-fn github_provider_input_limit(provider: &str, model: &str) -> Option<u32> {
-    if provider == "github" {
-        let tier = open_trading_llm::github_infer_rate_limit_tier_for_model(model);
-        Some(open_trading_llm::github_input_token_limit_for_tier(tier))
-    } else {
-        None
-    }
-}
-
 /// Chat synthesis input estimate: serialized HTTP body (messages + filtered MCP `tools[]`).
 async fn estimate_chat_synthesis_input_tokens(
     chat_model: &str,
@@ -2069,7 +2060,7 @@ fn write_chat_llm_logs(
         &mut prompt,
         estimate,
         &provider_str,
-        github_provider_input_limit(&provider_str, model),
+        None,
         None,
     );
     for m in messages {
@@ -2092,8 +2083,6 @@ fn write_chat_llm_logs(
         prompt_path = CHAT_LLM_PROMPT_PATH,
         has_data_file = precomputed_data.is_some(),
         estimated_total_input_tokens = estimate.total_tokens,
-        over_provider_limit = estimate.total_tokens
-            > github_provider_input_limit(&provider_str, model).unwrap_or(u32::MAX),
         "llm_workflow"
     );
 }
@@ -2137,13 +2126,7 @@ fn write_finance_llm_logs(
     let _ = writeln!(&mut prompt, "provider: {provider}");
     let _ = writeln!(&mut prompt, "model: {finance_model}");
     let _ = writeln!(&mut prompt, "timestamp: {now}");
-    open_trading_llm::append_token_estimate_log_block(
-        &mut prompt,
-        &estimate,
-        provider,
-        github_provider_input_limit(provider, finance_model),
-        None,
-    );
+    open_trading_llm::append_token_estimate_log_block(&mut prompt, &estimate, provider, None, None);
     let _ = writeln!(&mut prompt, "=== SYSTEM ===");
     let _ = writeln!(&mut prompt, "{system}\n");
     let _ = writeln!(&mut prompt, "=== USER ===");
@@ -2217,7 +2200,7 @@ fn write_vision_llm_logs(params: VisionLlmLogParams<'_>) {
         &mut prompt,
         &estimate,
         provider,
-        github_provider_input_limit(provider, vision_model),
+        None,
         Some(vision_summary_system_prompt().len()),
     );
     let _ = writeln!(&mut prompt, "{prompt_content}\n");
@@ -2341,7 +2324,7 @@ fn write_pattern_vision_llm_logs(params: &PatternVisionLlmLogParams<'_>) {
         &mut prompt,
         &estimate,
         provider,
-        github_provider_input_limit(provider, vision_model),
+        None,
         Some(system_content.len()),
     );
     let _ = writeln!(&mut prompt, "=== SYSTEM ===");
@@ -2385,8 +2368,6 @@ fn write_pattern_vision_llm_logs(params: &PatternVisionLlmLogParams<'_>) {
         parse_ok,
         pattern_count,
         estimated_total_input_tokens = estimate.total_tokens,
-        over_provider_limit = estimate.total_tokens
-            > github_provider_input_limit(provider, vision_model).unwrap_or(u32::MAX),
         "llm_workflow"
     );
 }

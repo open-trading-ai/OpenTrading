@@ -7,7 +7,7 @@ use crate::{ChatStream, LlmClient, LlmError, LlmMessage, LlmResponse, LlmToolDef
 use std::collections::HashMap;
 use std::sync::Arc;
 
-/// Provider id string (e.g. `ollama`, `github`, `openai`).
+/// Provider id string (e.g. `ollama`, `groq`, `openai`).
 pub type LlmProvider = String;
 
 /// Holds registered clients keyed by provider id.

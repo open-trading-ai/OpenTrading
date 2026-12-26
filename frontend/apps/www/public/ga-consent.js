@@ -139,6 +139,7 @@
     (document.head || document.documentElement).appendChild(tag);
   }
   if (!hadTag) {
+    window.gtag('set', { send_page_view: false });
     window.gtag('js', new Date());
     window.gtag('config', GA_MEASUREMENT_ID, {
       cookie_domain: GA_COOKIE_DOMAIN,
@@ -154,8 +155,60 @@
 
   // --- one page_view per path + query change (hash-only changes ignored) ---
   let lastPath = null;
+  // Referrer of the previous view: the original document referrer, then each
+  // virtual page location, so SPA navigations do not all report the landing referrer.
+  let previousLocation = document.referrer;
+  // The initial view waits for DOMContentLoaded: this script runs in <head>,
+  // before the SPA has set the route title.
+  let initialPending = document.readyState === 'loading';
+  let initialView = null;
+  // Views that happen before the deferred initial view is sent, kept in order.
+  const queuedViews = [];
+  // Title last seen on each path + query, so a deferred view keeps the title of
+  // its own route even if the title has moved on before the view is sent.
+  const titlesByPath = {};
+  let lastTitle = document.title;
+  // The landing path starts with the title served in the HTML.
+  titlesByPath[currentPath()] = lastTitle;
+  function rememberTitle() {
+    if (document.title !== lastTitle) {
+      lastTitle = document.title;
+      titlesByPath[currentPath()] = lastTitle;
+    }
+  }
+  if (typeof MutationObserver === 'function') {
+    new MutationObserver(rememberTitle).observe(document, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    });
+  }
   function currentPath() {
     return window.location.pathname + window.location.search;
+  }
+  function sendView(pagePath, pageLocation) {
+    rememberTitle();
+    const ownTitle = Object.hasOwn(titlesByPath, pagePath) ? titlesByPath[pagePath] : document.title;
+    window.gtag('event', 'page_view', {
+      page_path: pagePath,
+      page_location: pageLocation,
+      page_title: ownTitle,
+      page_referrer: previousLocation,
+      site_section: GA_SITE_SECTION,
+    });
+    previousLocation = pageLocation;
+  }
+  // Sends the deferred initial view once, then any views queued before it.
+  function flushInitialView() {
+    if (initialView) {
+      const view = initialView;
+      initialView = null;
+      sendView(view.pagePath, view.pageLocation);
+    }
+    while (queuedViews.length) {
+      const view = queuedViews.shift();
+      sendView(view.pagePath, view.pageLocation);
+    }
   }
   function sendPageView() {
     const path = currentPath();
@@ -167,13 +220,18 @@
     // rewrite the page_view that was scheduled for this route.
     const pagePath = path;
     const pageLocation = window.location.href;
+    if (initialPending) {
+      initialPending = false;
+      initialView = { pagePath: pagePath, pageLocation: pageLocation };
+      document.addEventListener('DOMContentLoaded', flushInitialView);
+      return;
+    }
+    if (initialView) {
+      queuedViews.push({ pagePath: pagePath, pageLocation: pageLocation });
+      return;
+    }
     window.setTimeout(function () {
-      window.gtag('event', 'page_view', {
-        page_path: pagePath,
-        page_location: pageLocation,
-        page_title: document.title,
-        site_section: GA_SITE_SECTION,
-      });
+      sendView(pagePath, pageLocation);
     }, 0);
   }
   function wrapHistory(name) {

@@ -4,7 +4,7 @@
 services:
   open-trading-postgrest:
     container_name: open-trading-postgrest
-    image: postgrest/postgrest:v12.2.3
+    image: postgrest/postgrest:v12.2.12
     restart: unless-stopped
     environment:
       PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD_REST:-dev-secret-postgrest}@open-trading-sql:5432/open_trading

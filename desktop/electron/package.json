@@ -31,10 +31,10 @@
   "author": "Interchouette <contact@interchouette.net>",
   "dependencies": {
     "electron-updater": "^6.8.12",
-    "tar": "8.1.5"
+    "tar": "8.2.0"
   },
   "devDependencies": {
-    "electron": "^45.6.1",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.1"
   },
   "build": {
@@ -173,7 +173,7 @@
     ]
   },
   "overrides": {
-    "tar": "8.1.5",
+    "tar": "8.2.0",
     "@electron/asar": "4.3.4",
     "@electron/universal": "3.0.6",
     "minimatch": "11.0.11",
